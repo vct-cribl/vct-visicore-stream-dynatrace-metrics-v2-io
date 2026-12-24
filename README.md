@@ -148,6 +148,10 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 
 ## Release Notes
 
+### Version 0.2.2 - 2026-12-23
+
+- The `single` input asks for one value per schedule interval in the form that Dynatrace accepts, such as `5m`
+
 ### Version 0.2.1 - 2026-12-23
 
 - With Splunk fields on, `sourcetype` is no longer also sent as a metric dimension
