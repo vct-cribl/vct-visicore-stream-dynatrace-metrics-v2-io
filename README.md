@@ -148,6 +148,10 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 
 ## Release Notes
 
+### Version 0.2.1 - 2026-12-23
+
+- With Splunk fields on, `sourcetype` is no longer also sent as a metric dimension
+
 ### Version 0.2.0 - 2026-12-23
 
 - Three Collectors: `series`, `single` and `split`
