@@ -103,7 +103,8 @@ vct_in_dynatrace_metrics_series:
         retryConnectReset: true
   input:
     type: collection
-    staleChannelFlushMs: 10000
+    # Longer than the request timeout. Otherwise a page that stalls is cut in two, and part of it is lost.
+    staleChannelFlushMs: 60000
     sendToRoutes: true
     preprocess:
       disabled: true
@@ -201,7 +202,8 @@ vct_in_dynatrace_metrics_single:
         retryConnectReset: true
   input:
     type: collection
-    staleChannelFlushMs: 10000
+    # Longer than the request timeout. Otherwise a page that stalls is cut in two, and part of it is lost.
+    staleChannelFlushMs: 60000
     sendToRoutes: true
     preprocess:
       disabled: true
@@ -319,7 +321,8 @@ vct_in_dynatrace_metrics_split:
         retryConnectReset: true
   input:
     type: collection
-    staleChannelFlushMs: 10000
+    # Longer than the request timeout. Otherwise a page that stalls is cut in two, and part of it is lost.
+    staleChannelFlushMs: 60000
     sendToRoutes: true
     preprocess:
       disabled: true
