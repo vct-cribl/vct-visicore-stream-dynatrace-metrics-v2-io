@@ -22,4 +22,3 @@ jobs:
     uses: jpe-cribl/.github/.github/workflows/cribl-pack-test.yml@v0
     with:
       pack_type: stream
-      cribl_versions: 4.21.0 4.21.2
