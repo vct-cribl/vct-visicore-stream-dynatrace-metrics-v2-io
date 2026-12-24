@@ -172,11 +172,9 @@ vct_in_dynatrace_metrics_single:
             latest - C.vars.vct_dynatrace_max_catchup_seconds)) * 1000}`
         - name: to
           value: "`${latest * 1000}`"
-        # The number of intervals in the window: 1, or more when catching up after a failed run.
+        # The schedule interval, such as 5m. Dynatrace refuses a resolution of 1.
         - name: resolution
-          value: >-
-            `${Math.max(1, Math.round((latest - Math.max((state['' + id] || {}).windowEnd || earliest,
-            latest - C.vars.vct_dynatrace_max_catchup_seconds)) / (latest - earliest)))}`
+          value: "`${(latest - earliest) / 60}m`"
       collectRequestHeaders:
         - name: Authorization
           value: "`${C.vars.vct_dynatrace_auth_scheme} ${C.vars.vct_dynatrace_token}`"
