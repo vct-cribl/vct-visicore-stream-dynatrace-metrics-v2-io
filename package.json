@@ -1,0 +1,21 @@
+{
+  "name": "vct-visicore-stream-dynatrace-metrics-v2-io",
+  "version": "0.1.0",
+  "minLogStreamVersion": "4.21.0",
+  "author": "VisiCore Tech - CriblPacks@VisiCoreTech.com",
+  "description": "Collects metrics from the Dynatrace Metrics API v2 and turns every data point into one metric or event.",
+  "displayName": "VisiCore - Dynatrace Metrics",
+  "tags": {
+    "streamtags": [
+      "vct",
+      "dynatrace"
+    ],
+    "dataType": [
+      "metrics"
+    ],
+    "useCase": [
+      "routing"
+    ]
+  },
+  "exports": []
+}

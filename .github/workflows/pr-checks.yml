@@ -1,0 +1,24 @@
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: jpe-cribl/.github/.github/workflows/cribl-pack-validate.yml@v0
+    with:
+      pack_type: stream
+
+  test:
+    uses: jpe-cribl/.github/.github/workflows/cribl-pack-test.yml@v0
+    with:
+      pack_type: stream

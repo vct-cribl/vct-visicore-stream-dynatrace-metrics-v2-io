@@ -1,0 +1,24 @@
+output: default
+streamtags: []
+groups: {}
+asyncFuncTimeout: 1000
+description: Handles Dynatrace metrics.
+functions:
+  - id: comment
+    description: Sums up the whole Pipeline.
+    filter: "true"
+    disabled: false
+    conf:
+      comment: >-
+        Handles Dynatrace metrics. Each event is one entry of result[]. Optionally sets the Splunk sourcetype and
+        index. The event in _raw stays as collected.
+  - id: eval
+    description: Sets sourcetype and index for Splunk. Off unless vct_enable_splunk_fields is true.
+    filter: C.vars.vct_enable_splunk_fields
+    disabled: false
+    conf:
+      add:
+        - name: sourcetype
+          value: datatype
+        - name: index
+          value: C.vars.vct_index_dynatrace_metrics
