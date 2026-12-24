@@ -1,0 +1,15 @@
+vct_dynatrace_metrics:
+  id: vct_dynatrace_metrics
+  sampleName: vct_dynatrace_metrics.json
+  description: Every one-minute point of 10 metrics, over 12 runs.
+  numEvents: 120
+vct_dynatrace_metrics_single:
+  id: vct_dynatrace_metrics_single
+  sampleName: vct_dynatrace_metrics_single.json
+  description: One point for each run of 10 metrics, over 2 runs.
+  numEvents: 20
+vct_dynatrace_metrics_edge_cases:
+  id: vct_dynatrace_metrics_edge_cases
+  sampleName: vct_dynatrace_metrics_edge_cases.json
+  description: Empty, null, missing and out-of-window data.
+  numEvents: 6

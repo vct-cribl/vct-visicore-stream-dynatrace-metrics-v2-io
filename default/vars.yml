@@ -1,0 +1,15 @@
+vct_datatype_dynatrace_metrics:
+  lib: custom
+  description: The datatype of the Dynatrace metrics. Change it to any name you like.
+  type: string
+  value: "'dynatrace:metrics'"
+vct_enable_splunk_fields:
+  lib: custom
+  description: For Splunk only. Set to true to add sourcetype (copied from datatype) and index.
+  type: boolean
+  value: "false"
+vct_index_dynatrace_metrics:
+  lib: custom
+  description: For Splunk only. The index for Dynatrace metrics.
+  type: string
+  value: "'main'"
