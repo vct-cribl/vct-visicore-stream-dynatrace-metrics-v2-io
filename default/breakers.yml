@@ -1,0 +1,39 @@
+vct_dynatrace_metrics:
+  lib: custom
+  description: One event per metric in result[].
+  minRawLength: 256
+  rules:
+    - name: result
+      condition: "true"
+      type: json_array
+      jsonArrayField: result
+      jsonExtractAll: false
+      parentFieldsToCopy: []
+      timestampAnchorRegex: /^/
+      timestamp:
+        type: current
+        length: 150
+      timestampTimezone: utc
+      # A metric with many series is one large event.
+      maxEventBytes: 134217728
+      disabled: false
+      parserEnabled: false
+vct_dynatrace_metrics_split:
+  lib: custom
+  description: One event per series. Only works when the response holds one metric.
+  minRawLength: 256
+  rules:
+    - name: series
+      condition: "true"
+      type: json_array
+      jsonArrayField: result.data
+      jsonExtractAll: false
+      parentFieldsToCopy: []
+      timestampAnchorRegex: /^/
+      timestamp:
+        type: current
+        length: 150
+      timestampTimezone: utc
+      maxEventBytes: 134217728
+      disabled: false
+      parserEnabled: false

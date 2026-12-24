@@ -2,16 +2,121 @@ output: default
 streamtags: []
 groups: {}
 asyncFuncTimeout: 1000
-description: Handles Dynatrace metrics.
+description: Turns one Dynatrace metric into one metric or event per point.
 functions:
   - id: comment
-    description: Sums up the whole Pipeline.
     filter: "true"
     disabled: false
     conf:
       comment: >-
-        Handles Dynatrace metrics. Each event is one entry of result[]. Optionally sets the Splunk sourcetype and
-        index. The event in _raw stays as collected.
+        Each event is one entry of result[], or one series when the split Collector sent it. The first Unroll gives one event per series in data[]. The second pairs
+        timestamps[] with values[], one event per point. Unroll copies the whole event for every item, unless its
+        source is a plain field name, so each Eval first moves the array to a field of its own and removes the rest.
+        Names that start with _ never become dimensions.
+  - id: eval
+    description: Parses the metric and removes the Collector's own fields.
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: _metric
+          value: JSON.parse(_raw)
+        - name: _name
+          value: (_metric.metricId || __collectible.metricId).replace(/[^A-Za-z0-9_.]+/g, '.')
+        - name: _series
+          value: "_metric.timestamps ? [_metric] : _metric.data || []"
+      remove: [_raw, _metric, host, source, cribl_breaker, datatype]
+  - id: unroll
+    description: One event per series.
+    filter: "true"
+    disabled: false
+    conf:
+      srcExpr: _series
+      dstField: _series
+  - id: eval
+    description: Pairs the points. A null dimension, the rest of a split, becomes "other".
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: _dimensions
+          value: >-
+            JSON.parse(JSON.stringify(_series.dimensionMap || {}).replace(/([^\\])":null(?=[,}])/g, '$1":"other"'))
+        - name: _point
+          value: Object.entries(C.Misc.zip(_series.timestamps || [], _series.values || []))
+      remove: [_series]
+  - id: unroll
+    description: One event per point, as [timestamp, value].
+    filter: "true"
+    disabled: false
+    conf:
+      srcExpr: _point
+      dstField: _point
+  - id: drop
+    description: Drops null values and points outside this run's window. Data from a Datagen has no window.
+    filter: >-
+      _point[1] === null
+      || (__e.__collectible && (_point[0] <= __collectible.resolvedState.windowStart * 1000
+      || _point[0] > __collectible.latest * 1000))
+    disabled: false
+    conf: {}
+  - id: eval
+    description: Sets the time and value.
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: _time
+          value: _point[0] / 1000
+        - name: _value
+          value: Number(_point[1])
+      remove: [_point]
+  - id: rename
+    description: Keeps a dimension from overwriting a field with a meaning of its own.
+    filter: "true"
+    disabled: false
+    conf:
+      baseFields: [_dimensions]
+      wildcardDepth: 1
+      renameExpr: "['host', 'index', 'source', 'sourcetype', 'metric', 'value'].includes(name) ? 'dt_' + name : name"
+  - id: eval
+    description: Lifts the dimensions to the top level.
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: ""
+          value: Object.assign(__e, _dimensions)
+      remove: [_dimensions]
+  - id: clone
+    description: Makes the metric copy when both outputs are on.
+    filter: C.vars.vct_dynatrace_output === 'both'
+    disabled: false
+    conf:
+      clones:
+        - __metric_copy: "true"
+  - id: publish_metrics
+    description: Publishes a gauge. Its name comes from the event.
+    filter: C.vars.vct_dynatrace_output === 'metrics' || __metric_copy
+    disabled: false
+    conf:
+      overwrite: true
+      fields:
+        - inFieldName: _value
+          outFieldExpr: _name
+          metricType: gauge
+      dimensions: ["!_*", "!index", "*"]
+  - id: eval
+    description: Names the fields of an event copy.
+    filter: "!__criblMetrics"
+    disabled: false
+    conf:
+      add:
+        - name: metric
+          value: _name
+        - name: value
+          value: _value
+      remove: [_name, _value]
   - id: eval
     description: Sets sourcetype and index for Splunk. Off unless vct_enable_splunk_fields is true.
     filter: C.vars.vct_enable_splunk_fields
@@ -19,6 +124,6 @@ functions:
     conf:
       add:
         - name: sourcetype
-          value: datatype
+          value: C.vars.vct_datatype_dynatrace_metrics
         - name: index
-          value: C.vars.vct_index_dynatrace_metrics
+          value: "__criblMetrics ? C.vars.vct_index_dynatrace_metrics : C.vars.vct_index_dynatrace_metrics_events"
