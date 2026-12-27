@@ -2,7 +2,7 @@ vct_datatype_dynatrace_metrics:
   lib: custom
   description: The datatype of the Dynatrace metrics. Change it to any name you like.
   type: string
-  value: "'dynatrace:metrics'"
+  value: "'dynatrace:metrics_v2'"
 vct_enable_splunk_fields:
   lib: custom
   description: For Splunk only. Set to true to add sourcetype (copied from datatype) and index.
@@ -30,7 +30,7 @@ vct_dynatrace_auth_scheme:
   value: "'Api-Token'"
 vct_dynatrace_token:
   lib: custom
-  description: The API token. Keep it here, never typed into a header.
+  description: The API token.
   type: encryptedString
   value: replace-me
 vct_dynatrace_selector:
