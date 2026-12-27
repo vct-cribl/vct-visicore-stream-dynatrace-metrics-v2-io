@@ -28,7 +28,7 @@ functions:
           value: (_metric.metricId || __collectible.metricId).replace(/[^A-Za-z0-9_.]+/g, '.')
         - name: _series
           value: "_metric.timestamps ? [_metric] : _metric.data || []"
-      remove: [_raw, _metric, host, source, cribl_breaker, datatype]
+      remove: [_raw, _metric, host, source, cribl_breaker]
   - id: unroll
     description: One event per series.
     filter: "true"
@@ -81,7 +81,7 @@ functions:
     conf:
       baseFields: [_dimensions]
       wildcardDepth: 1
-      renameExpr: "['host', 'index', 'source', 'sourcetype', 'metric', 'value'].includes(name) ? 'dt_' + name : name"
+      renameExpr: "['datatype', 'host', 'index', 'source', 'sourcetype', 'metric', 'value'].includes(name) ? 'dt_' + name : name"
   - id: eval
     description: Lifts the dimensions to the top level.
     filter: "true"

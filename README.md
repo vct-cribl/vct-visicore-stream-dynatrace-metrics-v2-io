@@ -56,7 +56,8 @@ Set `vct_dynatrace_output` to `metrics` (the default), `events` or `both`.
 
 - The name keeps the aggregation, so `:avg` and `:max` of one metric stay separate.
 - `null` values are dropped. Dynatrace sends them for minutes with no data.
-- A dimension called `host`, `index`, `source`, `sourcetype`, `metric` or `value` gets the prefix `dt_`.
+- Every point carries `datatype`. On a metric it is a dimension.
+- A Dynatrace dimension called `datatype`, `host`, `index`, `source`, `sourcetype`, `metric` or `value` gets the prefix `dt_`.
 - A `null` dimension, the rest of a split, becomes `other`.
 - Each value already covers its own minute or interval. Chart it as it is, without `rate()` or `increase()`.
 
@@ -69,7 +70,7 @@ Set `vct_enable_splunk_fields` to `true` to add `index` and `sourcetype`. The `s
 | --- | --- | --- |
 | `vct_index_dynatrace_metrics` | `metrics` | The index of metrics |
 | `vct_index_dynatrace_metrics_events` | `main` | The index of events |
-| `vct_datatype_dynatrace_metrics` | `dynatrace:metrics` | The `datatype`, which the Pack's Route follows |
+| `vct_datatype_dynatrace_metrics` | `dynatrace:metrics_v2` | The `datatype`, which the Pack's Route follows |
 
 ## How it avoids duplicates and gaps
 
