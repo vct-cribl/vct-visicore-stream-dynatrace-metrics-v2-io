@@ -138,15 +138,10 @@ thousands of metrics and use up your Dynatrace request limit.
 
 ## Sample events
 
-The samples are made up. They follow the response format in the [Dynatrace documentation][api], as events look after
-the Event Breaker: one event for each metric in `result[]`. You can also use them in a Datagen Source; the points keep
-their original dates.
+The sample holds 80 events that the three Collectors read from the public Dynatrace Playground, as they reach the
+Pipeline. IDs and addresses are replaced with made-up ones. `series` made 30 of them, `single` 20 and `split` 30.
 
-| Sample | Shows |
-| --- | --- |
-| `vct_dynatrace_metrics` | 12 runs of 10 metrics, with a point for every minute |
-| `vct_dynatrace_metrics_single` | 2 runs of 10 metrics, with one point for each run |
-| `vct_dynatrace_metrics_edge_cases` | Empty and `null` data, awkward or missing dimensions, and points outside the window |
+The Pipeline needs the fields that a Collector adds, so do not use the sample in a Datagen Source.
 
 ## Upgrades
 
@@ -157,6 +152,7 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 ### Version 0.2.4 - 2026-12-27
 
 - The README says how metrics and events leave the Pack
+- New sample events, collected from the Dynatrace Playground
 
 ### Version 0.2.3 - 2026-12-23
 
@@ -192,7 +188,6 @@ Open an issue or a pull request in the [Pack's repository][repository].
 
 This Pack uses the following license: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-[api]: https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/get-data-points
 [queue]: https://docs.cribl.io/stream/persistent-queues-destinations/
 [repository]: https://github.com/vct-cribl/vct-visicore-stream-dynatrace-metrics-v2-io
 [upgrade]: https://docs.cribl.io/stream/packs/#upgrading
