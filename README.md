@@ -7,7 +7,7 @@ Collects metrics from the Dynatrace Metrics API v2 and turns every data point in
 The Collectors are **templates**. Clone one for each set of metrics you want, and change only the clone. Each Collector
 remembers where its last run ended, so no point is collected twice.
 
-## Installation
+## Deployment
 
 You need Cribl Stream 4.21.0 or later. Use 4.21.2 if you can: it handles metrics with thousands of series several times
 faster, and it fixes a bug that made a Destination's persistent queue send some events twice.
@@ -24,9 +24,16 @@ faster, and it fixes a bug that made a Destination's persistent queue send some 
 
 Keep the token in the variable. Cribl encrypts it there. Never type it into a Collector's header.
 
-## Usage
+### Send the data to your Destination
 
-### 1. Pick a Collector to clone
+The Pack includes Collectors but no Destination. Its data goes to your Worker Group's Routes, so one of those must send
+it to your Destination. Don't also select the Pack as a Pipeline in a Worker Group Route: its data would be processed
+twice.
+
+A Collector's memory moves on when data is collected, not when it is delivered. To protect data on its way out, turn on a
+[persistent queue][queue] in your Destination and set its **Mode** to **Always On**.
+
+### Pick a Collector to clone
 
 | Collector | Gives you | Use it for |
 | --- | --- | --- |
@@ -34,7 +41,7 @@ Keep the token in the variable. Cribl encrypts it there. Never type it into a Co
 | `vct_in_dynatrace_metrics_single` | One value per 5 minutes, worked out by Dynatrace | Less data, or metrics you only trend |
 | `vct_in_dynatrace_metrics_split` | Every one-minute point, with one request per metric | See [Split by metric](#split-by-metric) |
 
-### 2. Clone it
+### Clone it
 
 1. In the Pack, open **Sources > Collectors > REST**, open the Collector and select **Clone Collector**.
 2. Give the clone its own name. A clone starts with no memory of earlier runs.
@@ -50,12 +57,14 @@ Keep the token in the variable. Cribl encrypts it there. Never type it into a Co
    }
    ```
 
-4. Do a **Preview** run, then turn on the schedule.
+4. Do a **Preview** run, turn on the schedule, then commit and deploy.
 
 Dynatrace accepts up to 10 metrics in one selector. When you change what an item collects, give it a new `id`. The old
 `id` still remembers its last run, so the new metrics would start from there.
 
-### 3. Pick metrics or events
+## Usage
+
+### Pick metrics or events
 
 Set `vct_dynatrace_output` to `metrics` (the default), `events` or `both`.
 
@@ -108,9 +117,6 @@ limit above.
 To collect less often, change the cron schedule and *Earliest* together. *Earliest* is the interval plus 5 minutes: for
 every 15 minutes, use `*/15 * * * *` and `-20m@m`. A run must finish before the next one starts.
 
-The Collector's memory moves on when data is collected, not when it is delivered. To protect data on its way out, turn
-on a persistent queue on your Destination.
-
 ## Split by metric
 
 `vct_in_dynatrace_metrics_split` first asks Dynatrace which metrics match `vct_dynatrace_discover_selector`, then sends
@@ -148,6 +154,10 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 
 ## Release Notes
 
+### Version 0.2.4 - 2026-12-27
+
+- The README says how metrics and events leave the Pack
+
 ### Version 0.2.3 - 2026-12-23
 
 - A response that arrives slowly is always processed as a whole
@@ -172,15 +182,17 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 
 ## Authors
 
-- VisiCore Tech - <CriblPacks@VisiCoreTech.com>
+- Jacob Evans - VisiCore Tech - <CriblPacks@VisiCoreTech.com>
 
 ## Contributing to the Pack
 
-Open an issue or a pull request in this repository.
+Open an issue or a pull request in the [Pack's repository][repository].
 
 ## License
 
-This Pack uses the following license: [Apache 2.0](LICENSE).
+This Pack uses the following license: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 [api]: https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/get-data-points
+[queue]: https://docs.cribl.io/stream/persistent-queues-destinations/
+[repository]: https://github.com/vct-cribl/vct-visicore-stream-dynatrace-metrics-v2-io
 [upgrade]: https://docs.cribl.io/stream/packs/#upgrading

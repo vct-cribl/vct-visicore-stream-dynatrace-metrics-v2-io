@@ -5,14 +5,17 @@ asyncFuncTimeout: 1000
 description: Turns one Dynatrace metric into one metric or event per point.
 functions:
   - id: comment
+    description: Sums up the whole Pipeline.
     filter: "true"
     disabled: false
     conf:
       comment: >-
-        Each event is one entry of result[], or one series when the split Collector sent it. The first Unroll gives one event per series in data[]. The second pairs
-        timestamps[] with values[], one event per point. Unroll copies the whole event for every item, unless its
-        source is a plain field name, so each Eval first moves the array to a field of its own and removes the rest.
-        Names that start with _ never become dimensions.
+        Turns Dynatrace metrics into one metric, one event, or both, for each data point, and drops empty points and
+        points outside the run's window. Each event is one entry of result[], or one series when the split Collector
+        sent it. The first Unroll gives one event per series in data[]. The second pairs timestamps[] with values[], one
+        event per point. Unroll copies the whole event for every item, unless its source is a plain field name, so each
+        Eval first moves the array to a field of its own and removes the rest. Names that start with _ never become
+        dimensions.
   - id: eval
     description: Parses the metric and removes the Collector's own fields.
     filter: "true"
