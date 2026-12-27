@@ -9,7 +9,7 @@ remembers where its last run ended, so no point is collected twice.
 
 ## Deployment
 
-You need Cribl Stream 4.21.0 or later. Use 4.21.2 if you can: it handles metrics with thousands of series several times
+The oldest Cribl version that works is `minLogStreamVersion` in `package.json`. Use 4.21.2 if you can: it handles metrics with thousands of series several times
 faster, and it fixes a bug that made a Destination's persistent queue send some events twice.
 
 1. In Cribl, open **Processing > Packs** and add the Pack.
