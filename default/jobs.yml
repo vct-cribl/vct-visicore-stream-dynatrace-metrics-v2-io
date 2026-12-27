@@ -114,6 +114,8 @@ vct_in_dynatrace_metrics_series:
     metadata:
       - name: datatype
         value: C.vars.vct_datatype_dynatrace_metrics
+      - name: __packsource
+        value: "'vct-visicore-stream-dynatrace-metrics-v2-io'"
 
 vct_in_dynatrace_metrics_single:
   type: collection
@@ -213,6 +215,8 @@ vct_in_dynatrace_metrics_single:
     metadata:
       - name: datatype
         value: C.vars.vct_datatype_dynatrace_metrics
+      - name: __packsource
+        value: "'vct-visicore-stream-dynatrace-metrics-v2-io'"
 
 vct_in_dynatrace_metrics_split:
   type: collection
@@ -332,3 +336,5 @@ vct_in_dynatrace_metrics_split:
     metadata:
       - name: datatype
         value: C.vars.vct_datatype_dynatrace_metrics
+      - name: __packsource
+        value: "'vct-visicore-stream-dynatrace-metrics-v2-io'"
