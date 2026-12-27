@@ -23,7 +23,6 @@ Cribl 4.21.2 is recommended. It handles metrics with thousands of series several
    | `vct_dynatrace_token` | A token with the `metrics.read` scope | A token with the `environment-api:metrics:read` scope |
 
 2. Clone a Collector for each set of metrics, [choose its metrics](#choose-the-metrics), and turn on its schedule.
-3. Route the data to your Destination with the filter `__packsource=='vct-visicore-stream-dynatrace-metrics-v2-io'`.
 
 ### Choose the metrics
 
