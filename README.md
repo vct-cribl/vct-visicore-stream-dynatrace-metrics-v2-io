@@ -22,16 +22,21 @@ faster, and it fixes a bug that made a Destination's persistent queue send some 
 | `vct_dynatrace_auth_scheme` | `Api-Token` | `Bearer` |
 | `vct_dynatrace_token` | A token with the `metrics.read` scope | A token with the `environment-api:metrics:read` scope |
 
-Keep the token in the variable. Cribl encrypts it there. Never type it into a Collector's header.
+Keep the token in the variable. Cribl encrypts it there.
 
 ### Send the data to your Destination
 
-The Pack includes Collectors but no Destination. Its data goes to your Worker Group's Routes, so one of those must send
-it to your Destination. Don't also select the Pack as a Pipeline in a Worker Group Route: its data would be processed
-twice.
+1. In your Worker Group, open **Routing > Data Routes** and select **Add Route**.
+2. Set these fields, then drag the Route above the `default` Route:
 
-A Collector's memory moves on when data is collected, not when it is delivered. To protect data on its way out, turn on a
-[persistent queue][queue] in your Destination and set its **Mode** to **Always On**.
+   | Field | Value |
+   | --- | --- |
+   | Filter | `__srcPack=='vct-visicore-stream-dynatrace-metrics-v2-io'` |
+   | Pipeline | `passthru` |
+   | Destination | Yours |
+
+3. In the Destination, turn on a [persistent queue][queue] and set its **Mode** to **Always On**. It keeps the data
+   while the Destination is down.
 
 ### Pick a Collector to clone
 
@@ -77,7 +82,7 @@ Set `vct_dynatrace_output` to `metrics` (the default), `events` or `both`.
 - `null` values are dropped. Dynatrace sends them for minutes with no data.
 - A dimension called `host`, `index`, `source`, `sourcetype`, `metric` or `value` gets the prefix `dt_`.
 - A `null` dimension, the rest of a split, becomes `other`.
-- Each value already covers its own minute or interval. Do not apply `rate()` or `increase()` to it.
+- Each value already covers its own minute or interval. Chart it as it is, without `rate()` or `increase()`.
 
 ### If you use Splunk
 
@@ -138,10 +143,8 @@ thousands of metrics and use up your Dynatrace request limit.
 
 ## Sample events
 
-The sample holds 80 events that the three Collectors read from the public Dynatrace Playground, as they reach the
-Pipeline. IDs and addresses are replaced with made-up ones. `series` made 30 of them, `single` 20 and `split` 30.
-
-The Pipeline needs the fields that a Collector adds, so do not use the sample in a Datagen Source.
+The sample holds 80 events from the public Dynatrace Playground: 30 from the `series` Collector, 20 from `single` and
+30 from `split`. Open it in the Pipeline's Preview to see what the Pack does.
 
 ## Upgrades
 
@@ -151,30 +154,11 @@ See [Upgrade an Existing Pack][upgrade] in the Cribl docs.
 
 ### Version 0.2.4 - 2026-12-27
 
-- The README says how metrics and events leave the Pack
-- New sample events, collected from the Dynatrace Playground
-
-### Version 0.2.3 - 2026-12-23
-
-- A response that arrives slowly is always processed as a whole
-
-### Version 0.2.2 - 2026-12-23
-
-- The `single` input asks for one value per schedule interval in the form that Dynatrace accepts, such as `5m`
-
-### Version 0.2.1 - 2026-12-23
-
-- With Splunk fields on, `sourcetype` is no longer also sent as a metric dimension
-
-### Version 0.2.0 - 2026-12-23
-
-- Three Collectors: `series`, `single` and `split`
-- Output as metrics, events or both
-- Separate Splunk indexes for metrics and events
-
-### Version 0.1.0 - 2026-12-23
-
 - Initial release
+- Collects metrics from the Dynatrace Metrics API v2 every 5 minutes, and picks up where the last run ended
+- Three Collectors: `series` for every point, `single` for one value per interval, `split` for one request per metric
+- Sends each point as a metric, an event or both
+- Adds the Splunk `sourcetype` and `index` if you turn that on
 
 ## Authors
 

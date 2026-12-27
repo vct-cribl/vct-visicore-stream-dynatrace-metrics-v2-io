@@ -30,7 +30,7 @@ vct_dynatrace_auth_scheme:
   value: "'Api-Token'"
 vct_dynatrace_token:
   lib: custom
-  description: The API token. Keep it here, never typed into a header.
+  description: The API token. Cribl encrypts it.
   type: encryptedString
   value: replace-me
 vct_dynatrace_selector:
